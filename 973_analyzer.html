@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>973 Analyzer — A1Z26 · Racine · Rotateurs · Atbash</title>
+  <style>
+    :root{
+      --bg:#0b0d10;
+      --panel:#12161b;
+      --accent:#7dd3fc;
+      --accent2:#a78bfa;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --good:#10b981;
+      --warn:#f59e0b;
+      --danger:#ef4444;
+      --border:#1f2937;
+      --chip:#1b2330;
+      --shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:radial-gradient(1200px 600px at 20% -10%, rgba(125,211,252,.08), transparent 40%),
+                 radial-gradient(1000px 600px at 120% 10%, rgba(167,139,250,.07), transparent 35%),
+                 var(--bg);
+      color:var(--text);
+      font:16px/1.45 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      letter-spacing:.2px;
+    }
+    header{
+      padding:24px 18px 8px;
+      max-width:1100px;margin:0 auto;
+    }
+    h1{
+      margin:0 0 6px;font-weight:700;font-size:clamp(20px,3.2vw,28px);
+      letter-spacing:.4px;
+      display:flex;align-items:center;gap:10px;
+    }
+    h1 .badge{font-size:.72rem;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#081018;
+      padding:4px 8px;border-radius:999px;font-weight:700}
+    p.sub{margin:6px 0 0;color:var(--muted)}
+    main{max-width:1100px;margin:16px auto 60px;padding:0 18px;display:grid;gap:14px}
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 40%), var(--panel);
+      border:1px solid var(--border);
+      border-radius:14px;box-shadow:var(--shadow);
+    }
+    .flex{display:flex;gap:12px;flex-wrap:wrap}
+    .controls{padding:14px}
+    textarea{
+      width:100%;min-height:140px;background:#0f1318;border:1px solid var(--border);
+      border-radius:12px;color:var(--text);padding:14px 14px;resize:vertical;outline:none;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,0);
+      transition:box-shadow .2s,border-color .2s;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size:14px;line-height:1.5;
+    }
+    textarea:focus{border-color:#334155;box-shadow:0 0 0 4px rgba(125,211,252,.08)}
+    .btn{
+      appearance:none;border:1px solid var(--border);background:#0e141b;color:var(--text);
+      padding:10px 14px;border-radius:12px;cursor:pointer;font-weight:600;transition:.2s;
+      display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn.primary{background:linear-gradient(120deg, rgba(125,211,252,.15), rgba(167,139,250,.15));border-color:#213045}
+    .btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.25)}
+    .btn:active{transform:translateY(0)}
+    .btn:disabled{opacity:.6;cursor:not-allowed;transform:none;box-shadow:none}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{
+      background:var(--chip);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:999px;
+      font-size:.85rem;cursor:pointer;user-select:none;transition:.2s
+    }
+    .chip:hover{border-color:#334155}
+    .out{padding:8px 14px 14px}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    @media (min-width:860px){ .cards{grid-template-columns:repeat(4,minmax(0,1fr))} }
+    .card{
+      background:#0d1116;border:1px solid var(--border);border-radius:12px;padding:12px
+    }
+    .card h3{margin:2px 0 8px;font-size:.95rem;color:#bcd0ff;font-weight:700}
+    .kv{display:flex;justify-content:space-between;gap:10px;color:#dbeafe}
+    .kv b{font-size:1.15rem}
+    table{width:100%;border-collapse:separate;border-spacing:0 6px;margin-top:12px}
+    thead th{font-size:.8rem;color:#9fb0c6;text-align:left;padding:0 10px 6px}
+    tbody td{
+      background:#0c1117;border:1px solid var(--border);
+      padding:8px 10px;vertical-align:top
+    }
+    tbody tr td:first-child{border-radius:10px 0 0 10px}
+    tbody tr td:last-child{border-radius:0 10px 10px 0}
+    .muted{color:var(--muted)}
+    .footer{max-width:1100px;margin:14px auto;padding:0 18px;color:var(--muted);font-size:.9rem}
+    .right{margin-left:auto}
+    .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#0b1420;border:1px solid #223049;color:#bcd0ff;font-size:.75rem}
+    .hint{font-size:.85rem;color:var(--muted);margin-top:8px}
+    .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+    .mono{font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>973 Analyzer <span class="badge">A1Z26 · Racine · Rotateurs · Atbash</span></h1>
+    <p class="sub">Colle un texte, un mot ou une phrase. <span class="muted">Raccourci : <kbd>Ctrl/Cmd</kbd> + <kbd>↵</kbd> pour analyser.</span></p>
+  </header>
+
+  <main>
+    <section class="panel controls">
+      <textarea id="input" placeholder="Colle ici ton texte…"></textarea>
+      <div class="row">
+        <button class="btn primary" id="analyzeBtn">Analyser</button>
+        <button class="btn" id="pasteBtn">Coller depuis le presse-papiers</button>
+        <button class="btn" id="clearBtn">Effacer</button>
+        <button class="btn right" id="copyJsonBtn">Copier le JSON</button>
+      </div>
+      <div class="chips" id="chips">
+        <div class="chip" data-s="I THOUGHT">I THOUGHT</div>
+        <div class="chip" data-s="LOVE">LOVE</div>
+        <div class="chip" data-s="THE HUMAN">THE HUMAN</div>
+        <div class="chip" data-s="THE GREAT WORK">THE GREAT WORK</div>
+        <div class="chip" data-s="ABRACADABRA">ABRACADABRA</div>
+        <div class="chip" data-s="HINOSXZ">HINOSXZ</div>
+        <div class="chip" data-s="THE UPSIDE DOWN OF THE DOWNSIDE UP">UPSIDE/DOWNSIDE</div>
+      </div>
+      <div class="hint">Méthode : normalisation (accents → ASCII), majuscules A–Z, gematria A1Z26 + racine, Atbash (miroir A↔Z), lettres rotatives H I N O S X Z.</div>
+    </section>
+
+    <section class="panel out">
+      <div class="cards">
+        <div class="card">
+          <h3>Total A1Z26</h3>
+          <div class="kv"><span class="muted">Somme</span><b id="a1sum">—</b></div>
+          <div class="kv"><span class="muted">Racine</span><b id="a1root">—</b></div>
+        </div>
+        <div class="card">
+          <h3>Total Atbash</h3>
+          <div class="kv"><span class="muted">Somme</span><b id="abSum">—</b></div>
+          <div class="kv"><span class="muted">Racine</span><b id="abRoot">—</b></div>
+        </div>
+        <div class="card">
+          <h3>Rotateurs (HINOSXZ)</h3>
+          <div class="kv"><span class="muted">Occurrences</span><b id="rotCount">—</b></div>
+          <div class="kv"><span class="muted">Somme</span><b id="rotSum">—</b></div>
+          <div class="kv"><span class="muted">Racine</span><b id="rotRoot">—</b></div>
+        </div>
+        <div class="card">
+          <h3>Statistiques</h3>
+          <div class="kv"><span class="muted">Mots détectés</span><b id="wordsCount">—</b></div>
+          <div class="kv"><span class="muted">Longueur totale</span><b id="totalLen">—</b></div>
+        </div>
+      </div>
+
+      <div id="tableWrap">
+        <table id="resultsTable" aria-live="polite">
+          <thead>
+            <tr>
+              <th>Mot</th>
+              <th>A1Z26</th>
+              <th>Racine</th>
+              <th>Atbash</th>
+              <th>Racine</th>
+              <th>Len</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="6" class="muted">Aucun mot détecté. Colle un texte puis clique « Analyser ».</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="footer">
+    Conçu pour l’exploration du code 973 (A1Z26, racines numériques, lettres rotatives, Atbash). Tout se calcule en local dans ton navigateur.
+  </div>
+
+  <script>
+    // ======== Utils (port fidèle du script Python) ========
+    const ROTATORS = new Set(['H','I','N','O','S','X','Z']);
+
+    function stripAccents(str){
+      // Normalise NFD puis supprime les diacritiques
+      return str.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+    function normalizeText(str){
+      return stripAccents(str).toUpperCase();
+    }
+    function onlyLetters(str){
+      return str.replace(/[^A-Z]/g,'');
+    }
+    function digitalRoot(n){
+      if(!n) return 0;
+      return 1 + ((n - 1) % 9);
+    }
+    function a1Value(ch){
+      const code = ch.charCodeAt(0);
+      if(code < 65 || code > 90) return 0;
+      return code - 64;
+    }
+    function a1Word(wordAZ){
+      let sum = 0;
+      for(const ch of wordAZ){
+        sum += a1Value(ch);
+      }
+      return sum;
+    }
+    function atbashWordSum(wordAZ){
+      // Atbash valeur = A1Z26 de la lettre miroir => 27 - A1(letter)
+      let sum = 0;
+      for(const ch of wordAZ){
+        const v = a1Value(ch);
+        if(v) sum += (27 - v);
+      }
+      return sum;
+    }
+    function splitWords(text){
+      const t = normalizeText(text);
+      const words = t.match(/[A-Z]+/g) || [];
+      return words;
+    }
+    function rotatorStats(text){
+      const letters = onlyLetters(normalizeText(text));
+      let count = 0, total = 0;
+      for(const ch of letters){
+        if(ROTATORS.has(ch)){
+          count++;
+          total += a1Value(ch);
+        }
+      }
+      return {rotator_count: count, rotator_sum: total, rotator_root: digitalRoot(total)};
+    }
+    function analyze(text){
+      const words = splitWords(text);
+      const perWord = [];
+      let totalA1 = 0, totalAtbash = 0, totalLen = 0;
+
+      for(const w of words){
+        const wl = onlyLetters(w);
+        if(!wl) continue;
+        const a1 = a1Word(wl);
+        const ab = atbashWordSum(wl);
+        perWord.push({
+          word: w,
+          a1_sum: a1,
+          a1_root: digitalRoot(a1),
+          atbash_sum: ab,
+          atbash_root: digitalRoot(ab),
+          length: wl.length
+        });
+        totalA1 += a1;
+        totalAtbash += ab;
+        totalLen += wl.length;
+      }
+      const rot = rotatorStats(text);
+      return {
+        text,
+        words: perWord,
+        total: {
+          a1_sum: totalA1,
+          a1_root: digitalRoot(totalA1),
+          atbash_sum: totalAtbash,
+          atbash_root: digitalRoot(totalAtbash),
+          ...rot,
+          words_count: perWord.length,
+          total_len: totalLen
+        }
+      };
+    }
+
+    // ======== UI glue ========
+    const $ = s => document.querySelector(s);
+    const input = $("#input");
+    const analyzeBtn = $("#analyzeBtn");
+    const pasteBtn = $("#pasteBtn");
+    const clearBtn = $("#clearBtn");
+    const copyJsonBtn = $("#copyJsonBtn");
+    const tbody = $("#tbody");
+    const a1sum = $("#a1sum"), a1root = $("#a1root");
+    const abSum = $("#abSum"), abRoot = $("#abRoot");
+    const rotCount = $("#rotCount"), rotSum = $("#rotSum"), rotRoot = $("#rotRoot");
+    const wordsCount = $("#wordsCount"), totalLen = $("#totalLen");
+
+    function render(res){
+      const t = res.total;
+      a1sum.textContent = t.a1_sum || "0";
+      a1root.textContent = t.a1_root || "0";
+      abSum.textContent = t.atbash_sum || "0";
+      abRoot.textContent = t.atbash_root || "0";
+      rotCount.textContent = t.rotator_count || "0";
+      rotSum.textContent = t.rotator_sum || "0";
+      rotRoot.textContent = t.rotator_root || "0";
+      wordsCount.textContent = t.words_count || "0";
+      totalLen.textContent = t.total_len || "0";
+
+      // Table
+      tbody.innerHTML = "";
+      if(res.words.length === 0){
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 6; td.className = "muted";
+        td.textContent = "Aucun mot détecté. Colle un texte puis clique « Analyser ».";
+        tr.appendChild(td); tbody.appendChild(tr);
+        return;
+      }
+      for(const w of res.words){
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="mono">${w.word}</td>
+          <td class="mono">${w.a1_sum}</td>
+          <td class="mono">${w.a1_root}</td>
+          <td class="mono">${w.atbash_sum}</td>
+          <td class="mono">${w.atbash_root}</td>
+          <td class="mono">${w.length}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    function runAnalysis(){
+      const text = input.value || "";
+      const res = analyze(text);
+      render(res);
+      // Store last JSON for copy
+      window.__lastResult = res;
+    }
+
+    analyzeBtn.addEventListener("click", runAnalysis);
+    input.addEventListener("keydown", (e)=>{
+      if((e.metaKey || e.ctrlKey) && e.key === "Enter"){
+        e.preventDefault();
+        runAnalysis();
+      }
+    });
+    clearBtn.addEventListener("click", ()=>{
+      input.value = "";
+      runAnalysis();
+      input.focus();
+    });
+    pasteBtn.addEventListener("click", async ()=>{
+      try{
+        const text = await navigator.clipboard.readText();
+        if(text){ input.value = text; runAnalysis(); }
+      }catch(err){
+        alert("Impossible de lire le presse-papiers (autorisation navigateur). Colle manuellement (Ctrl/Cmd + V).");
+      }
+    });
+    copyJsonBtn.addEventListener("click", async ()=>{
+      const data = window.__lastResult || analyze(input.value || "");
+      const json = JSON.stringify(data, null, 2);
+      try{
+        await navigator.clipboard.writeText(json);
+        copyJsonBtn.textContent = "JSON copié ✓";
+        setTimeout(()=>copyJsonBtn.textContent = "Copier le JSON", 1200);
+      }catch{
+        // Fallback: télécharger un fichier .json
+        const blob = new Blob([json], {type:"application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "analysis_973.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    });
+
+    // Demo chips
+    document.getElementById("chips").addEventListener("click", (e)=>{
+      const el = e.target.closest(".chip"); if(!el) return;
+      input.value = el.dataset.s || "";
+      runAnalysis();
+    });
+
+    // First render
+    runAnalysis();
+  </script>
+</body>
+</html>
